@@ -205,14 +205,6 @@ struct LCSettingsView: View {
                 }
                 
                 Section{
-                    Toggle(isOn: $dynamicColors) {
-                        Text("lc.settings.dynamicColors".loc)
-                    }
-                    if #available(iOS 18.0, *) {
-                        Toggle(isOn: $darkModeIcon) {
-                            Text("lc.settings.darkModeIcon".loc)
-                        }
-                    }
                     NavigationLink {
                         LCAppIconPickerView()
                     } label: {
@@ -221,6 +213,14 @@ struct LCSettingsView: View {
                             Spacer()
                             Image((UIApplication.shared.alternateIconName ?? "AppIcon") + "Preview")
                                 .resizable().frame(width: 29, height: 29).cornerRadius(7)
+                        }
+                    }
+                    Toggle(isOn: $dynamicColors) {
+                        Text("lc.settings.dynamicColors".loc)
+                    }
+                    if #available(iOS 18.0, *) {
+                        Toggle(isOn: $darkModeIcon) {
+                            Text("lc.settings.darkModeIcon".loc)
                         }
                     }
                     Toggle("隐藏源标签页", isOn: $hideSources)
