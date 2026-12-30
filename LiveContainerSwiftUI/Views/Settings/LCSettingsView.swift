@@ -52,6 +52,8 @@ struct LCSettingsView: View {
     @AppStorage("LCDontSignApp", store: LCUtils.appGroupUserDefault) var dontSignApp = false
     @AppStorage("LCStrictHiding", store: LCUtils.appGroupUserDefault) var strictHiding = false
     @AppStorage("dynamicColors", store: LCUtils.appGroupUserDefault) var dynamicColors = true
+    @AppStorage("LCHideSourcesTab", store: LCUtils.appGroupUserDefault) private var hideSources=false
+    @AppStorage("LCHideTweaksTab", store: LCUtils.appGroupUserDefault) private var hideTweaks=false
     @AppStorage("LCIconColumns", store: LCUtils.appGroupUserDefault) private var iconColumns = 2
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
     
@@ -217,6 +219,8 @@ struct LCSettingsView: View {
                 } footer: {
                     Text("lc.settings.dynamicColors.desc".loc)
                     Stepper(value: $iconColumns, in: 1...6) { Text("App 排列方式：\(iconColumns) 列") }
+                    Toggle("隐藏源标签页", isOn: $hideSources)
+                    Toggle("隐藏模块标签页", isOn: $hideTweaks)
                 }
                 Section{
                     Toggle(isOn: $frameShortIcon) {
