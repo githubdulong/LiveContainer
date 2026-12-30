@@ -62,11 +62,9 @@ struct ShareApp: Identifiable, Hashable {
     let isJITNeeded: Bool
     let containers: [ShareContainer]
     let iconURL: URL?
+    let lastLaunched: Date?
+    let installationDate: Date?
     let isBuiltInSideStore: Bool
-
-    var gridIdentifier: String {
-        LCAppGridOrder.identifier(bundleID: bundleIdentifier, relativePath: relativeBundlePath)
-    }
 
     var primaryContainer: ShareContainer? {
         containers.first

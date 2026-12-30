@@ -1,7 +1,6 @@
 import Foundation
 
-@MainActor
-protocol LCAppModelDelegate: AnyObject {
+protocol LCAppModelDelegate {
     func closeNavigationView()
     func changeAppVisibility(app : LCAppModel)
     func jitLaunch(appName: String, classicMode: UInt) async
@@ -17,8 +16,7 @@ class LCAppModel: ObservableObject, Hashable {
     @Published var isAppRunning = false
     @Published var isSigningInProgress = false
     @Published var signProgress = 0.0
-    private var observer: NSKeyValueObservation?
-    private var signingProgress: Progress?
+    private var observer : NSKeyValueObservation?
     
     @Published var uiIsJITNeeded : Bool {
         didSet {
@@ -169,7 +167,7 @@ class LCAppModel: ObservableObject, Hashable {
     
     @Published var supportedLanguages : [String]?
     
-    weak var delegate: LCAppModelDelegate?
+    var delegate : LCAppModelDelegate?
     
     init(appInfo : LCAppInfo, delegate: LCAppModelDelegate? = nil) {
         self.appInfo = appInfo
@@ -416,38 +414,15 @@ class LCAppModel: ObservableObject, Hashable {
         try await signApp(force: true)
     }
     
-    // Signing callbacks can arrive off the main thread. Ignore late updates
-    // from the previous phase or from an earlier launch of this app.
-    private func observeSigning(_ progress: Progress) {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            self.signingProgress = progress
-            self.signProgress = progress.fractionCompleted
-            self.isSigningInProgress = true
-            self.observer = progress.observe(\.fractionCompleted, options: [.initial, .new]) { [weak self] current, _ in
-                DispatchQueue.main.async {
-                    guard let self, self.signingProgress === current else { return }
-                    self.signProgress = current.fractionCompleted
-                }
-            }
-        }
-    }
-
-    private func finishSigning() {
-        DispatchQueue.main.async { [weak self] in
-            guard let self, self.signingProgress != nil else { return }
-            self.observer = nil
-            self.signingProgress = nil
-            self.isSigningInProgress = false
-            self.signProgress = 0
-        }
-    }
-
     func signApp(force: Bool = false) async throws {
         var signError : String? = nil
         var signSuccess = false
-        defer { finishSigning() }
-
+        defer {
+            Task{ await MainActor.run {
+                self.isSigningInProgress = false
+            }}
+        }
+        
         await withUnsafeContinuation({ c in
             appInfo.patchExecAndSignIfNeed(completionHandler: { success, error in
                 signError = error;
@@ -457,7 +432,12 @@ class LCAppModel: ObservableObject, Hashable {
                 guard let signProgress else {
                     return
                 }
-                self.observeSigning(signProgress)
+                self.isSigningInProgress = true
+                self.observer = signProgress.observe(\.fractionCompleted) { p, v in
+                    DispatchQueue.main.async {
+                        self.signProgress = signProgress.fractionCompleted
+                    }
+                }
             }, forceSign: force)
         })
         if let signError {
@@ -477,10 +457,18 @@ class LCAppModel: ObservableObject, Hashable {
         } else {
             tweakFolderUrl = LCPath.tweakPath.appendingPathComponent(tweakFolder)
         }
-        try await LCUtils.signTweaks(tweakFolderUrl: tweakFolderUrl, force: force, progressHandler: observeSigning)
+        try await LCUtils.signTweaks(tweakFolderUrl: tweakFolderUrl, force: force) { p in
+            Task{ await MainActor.run {
+                self.isSigningInProgress = true
+            }}
+        }
         
         // sign global tweak
-        try await LCUtils.signTweaks(tweakFolderUrl: LCPath.tweakPath, force: force, progressHandler: observeSigning)
+        try await LCUtils.signTweaks(tweakFolderUrl: LCPath.tweakPath, force: force) { p in
+            Task{ await MainActor.run {
+                self.isSigningInProgress = true
+            }}
+        }
     }
 
     func setLocked(newLockState: Bool) async {
@@ -512,7 +500,6 @@ class LCAppModel: ObservableObject, Hashable {
         }
     }
     
-    @MainActor
     func toggleHidden() async {
         delegate?.closeNavigationView()
         if appInfo.isHidden {

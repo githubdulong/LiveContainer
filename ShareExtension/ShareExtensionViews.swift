@@ -80,11 +80,16 @@ struct ShareExtensionRootView: View {
     }
 
     private func appGridSection(title: String, apps: [ShareApp], includesHiddenUnlockButton: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let regularApps = apps.filter { !$0.isBuiltInSideStore }
+        let sideStoreApps = apps.filter { $0.isBuiltInSideStore }
+        return VStack(alignment: .leading, spacing: 10) {
             Text(title)
                 .font(.headline)
             LazyVGrid(columns: columns, alignment: .leading, spacing: 12) {
-                ForEach(apps) { app in
+                ForEach(regularApps) { app in
+                    ShareAppGridEntry(app: app, viewModel: viewModel, extensionContext: extensionContext)
+                }
+                ForEach(sideStoreApps) { app in
                     ShareAppGridEntry(app: app, viewModel: viewModel, extensionContext: extensionContext)
                 }
                 if includesHiddenUnlockButton {

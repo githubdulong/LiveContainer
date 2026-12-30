@@ -53,9 +53,6 @@ struct LCSettingsView: View {
     @AppStorage("LCDontSignApp", store: LCUtils.appGroupUserDefault) var dontSignApp = false
     @AppStorage("LCStrictHiding", store: LCUtils.appGroupUserDefault) var strictHiding = false
     @AppStorage("dynamicColors", store: LCUtils.appGroupUserDefault) var dynamicColors = true
-    @AppStorage("LCHideSourcesTab", store: LCUtils.appGroupUserDefault) private var hideSources=false
-    @AppStorage("LCHideTweaksTab", store: LCUtils.appGroupUserDefault) private var hideTweaks=false
-    @AppStorage("LCIconColumns", store: LCUtils.appGroupUserDefault) private var iconColumns = 2
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
     
     @AppStorage("LCSideJITServerAddress", store: LCUtils.appGroupUserDefault) var sideJITServerAddress : String = ""
@@ -224,11 +221,6 @@ struct LCSettingsView: View {
                                 .resizable().frame(width: 29, height: 29).cornerRadius(7)
                         }
                     }
-                    Picker("App 排列方式", selection: $iconColumns) {
-                        ForEach(1...6, id: \.self) { Text("\($0) 列").tag($0) }
-                    }
-                    Toggle("隐藏源标签页", isOn: $hideSources)
-                    Toggle("隐藏模块标签页", isOn: $hideTweaks)
                 } header: {
                     Text("lc.settings.interface".loc)
                 } footer: {

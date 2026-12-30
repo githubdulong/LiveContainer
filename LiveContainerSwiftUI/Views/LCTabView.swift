@@ -18,14 +18,12 @@ struct LCTabView: View {
     @State var shouldToggleMainWindowOpen = false
     @Environment(\.scenePhase) var scenePhase
     @StateObject var downloadHelper = DownloadHelper()
-    @AppStorage("LCHideSourcesTab", store: LCUtils.appGroupUserDefault) private var hideSources=false
-    @AppStorage("LCHideTweaksTab", store: LCUtils.appGroupUserDefault) private var hideTweaks=false
 
     let pub = NotificationCenter.default.publisher(for: UIScene.didDisconnectNotification)
     
     var body: some View {
         TabView(selection: $sharedModel.selectedTab) {
-            if DataManager.shared.model.multiLCStatus != 2 && !hideSources {
+            if DataManager.shared.model.multiLCStatus != 2 {
                 LCSourcesView()
                     .tabItem {
                         Label("lc.tabView.sources".loc, systemImage: "books.vertical")
@@ -37,7 +35,7 @@ struct LCTabView: View {
                     Label("lc.tabView.apps".loc, systemImage: "square.stack.3d.up.fill")
                 }
                 .tag(LCTabIdentifier.apps)
-            if DataManager.shared.model.multiLCStatus != 2 && !hideTweaks {
+            if DataManager.shared.model.multiLCStatus != 2 {
                 LCTweaksView()
                     .tabItem{
                         Label("lc.tabView.tweaks".loc, systemImage: "wrench.and.screwdriver")
@@ -50,12 +48,6 @@ struct LCTabView: View {
                     Label("lc.tabView.settings".loc, systemImage: "gearshape.fill")
                 }
                 .tag(LCTabIdentifier.settings)
-        }
-        .onChange(of: hideSources) { hidden in
-            if hidden && sharedModel.selectedTab == .sources { sharedModel.selectedTab = .apps }
-        }
-        .onChange(of: hideTweaks) { hidden in
-            if hidden && sharedModel.selectedTab == .tweaks { sharedModel.selectedTab = .apps }
         }
         .downloadAlert(helper: downloadHelper)
         .environmentObject(downloadHelper)
@@ -126,13 +118,11 @@ struct LCTabView: View {
         repeat {
             if url.isFileURL {
                 sharedModel.selectedTab = .apps
-                sharedModel.appRequest = .open(url)
-                return
+                break
             }
             if url.scheme?.lowercased() == "sidestore" {
                 sharedModel.selectedTab = .apps
-                sharedModel.appRequest = .open(url)
-                return
+                break
             }
             
             guard let host = url.host?.lowercased() else {
@@ -142,8 +132,6 @@ struct LCTabView: View {
             switch host {
             case "livecontainer-launch", "install", "open-web-page", "open-url":
                 sharedModel.selectedTab = .apps
-                sharedModel.appRequest = .open(url)
-                return
             case "certificate":
                 sharedModel.selectedTab = .settings
             case "source":
