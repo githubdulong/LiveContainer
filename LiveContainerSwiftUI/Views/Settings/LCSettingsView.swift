@@ -57,7 +57,6 @@ struct LCSettingsView: View {
     @AppStorage("LCHideTweaksTab", store: LCUtils.appGroupUserDefault) private var hideTweaks=false
     @AppStorage("LCIconColumns", store: LCUtils.appGroupUserDefault) private var iconColumns = 2
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
-    @State private var appIconTheme = UIApplication.shared.alternateIconName ?? ""
     
     @AppStorage("LCSideJITServerAddress", store: LCUtils.appGroupUserDefault) var sideJITServerAddress : String = ""
     @AppStorage("LCDeviceUDID", store: LCUtils.appGroupUserDefault) var deviceUDID: String = ""
@@ -215,23 +214,14 @@ struct LCSettingsView: View {
                             Text("lc.settings.darkModeIcon".loc)
                         }
                     }
-                    Picker("App 主题图标", selection: $appIconTheme) {
-                        Text("默认蓝").tag("")
-                        Text("黑色").tag("AppIconBlack")
-                        Text("灰色").tag("AppIconGrey")
-                        Text("紫色").tag("AppIconPurple")
-                        Text("粉色").tag("AppIconPink")
-                        Text("绿色").tag("AppIconGreen")
-                        Text("橙色").tag("AppIconOrange")
-                    }
-                    .onChange(of: appIconTheme) { newValue in
-                        guard UIApplication.shared.supportsAlternateIcons else { return }
-                        let target: String? = newValue.isEmpty ? nil : newValue
-                        guard UIApplication.shared.alternateIconName != target else { return }
-                        UIApplication.shared.setAlternateIconName(target) { error in
-                            if error != nil {
-                                DispatchQueue.main.async { appIconTheme = UIApplication.shared.alternateIconName ?? "" }
-                            }
+                    NavigationLink {
+                        LCAppIconPickerView()
+                    } label: {
+                        HStack {
+                            Text("App 主题图标")
+                            Spacer()
+                            Image((UIApplication.shared.alternateIconName ?? "AppIcon") + "Preview")
+                                .resizable().frame(width: 29, height: 29).cornerRadius(7)
                         }
                     }
                     
@@ -740,5 +730,49 @@ struct LCSettingsView: View {
                 
             }
         }
+    }
+}
+
+// MARK: - App icon theme picker (10 icons)
+struct LCAppIconPickerView: View {
+    private let icons: [(name: String?, title: String, preview: String)] = [
+        (nil, "默认", "AppIconPreview"),
+        ("AppIconTerracotta", "陶土", "AppIconTerracottaPreview"),
+        ("AppIconPink", "粉色", "AppIconPinkPreview"),
+        ("AppIconRose", "玫瑰", "AppIconRosePreview"),
+        ("AppIconGold", "金色", "AppIconGoldPreview"),
+        ("AppIconGrey", "灰色", "AppIconGreyPreview"),
+        ("AppIconLake", "湖蓝", "AppIconLakePreview"),
+        ("AppIconPurple", "紫色", "AppIconPurplePreview"),
+        ("AppIconMint", "薄荷", "AppIconMintPreview"),
+        ("AppIconBlue", "蓝色", "AppIconBluePreview"),
+    ]
+    @State private var current = UIApplication.shared.alternateIconName
+    var body: some View {
+        ScrollView {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 76), spacing: 20)], spacing: 24) {
+                ForEach(icons, id: \.preview) { icon in
+                    Button {
+                        guard UIApplication.shared.supportsAlternateIcons, current != icon.name else { return }
+                        UIApplication.shared.setAlternateIconName(icon.name) { error in
+                            if error == nil { DispatchQueue.main.async { current = icon.name } }
+                        }
+                    } label: {
+                        VStack(spacing: 8) {
+                            Image(icon.preview).resizable().frame(width: 60, height: 60)
+                                .cornerRadius(14)
+                                .overlay(RoundedRectangle(cornerRadius: 14)
+                                    .stroke(current == icon.name ? Color.accentColor : Color.clear, lineWidth: 3))
+                            Text(icon.title).font(.footnote).foregroundColor(.primary)
+                            if current == icon.name {
+                                Image(systemName: "checkmark.circle.fill").foregroundColor(.accentColor)
+                            }
+                        }
+                    }
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("App 主题图标")
     }
 }
