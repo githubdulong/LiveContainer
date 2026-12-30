@@ -446,28 +446,30 @@ class LCAppModel: ObservableObject, Hashable {
             }
         }
         
-        // sign its tweak
-        guard let tweakFolder = appInfo.tweakFolder else {
-            return
+        if let tweakFolder = appInfo.tweakFolder {
+            let tweakFolderUrl : URL
+            if(appInfo.isShared) {
+                tweakFolderUrl = LCPath.lcGroupTweakPath.appendingPathComponent(tweakFolder)
+            } else {
+                tweakFolderUrl = LCPath.tweakPath.appendingPathComponent(tweakFolder)
+            }
+            try await LCUtils.signTweaks(tweakFolderUrl: tweakFolderUrl, force: force) { p in
+                Task{ await MainActor.run {
+                    self.isSigningInProgress = true
+                }}
+            }
         }
         
-        let tweakFolderUrl : URL
-        if(appInfo.isShared) {
-            tweakFolderUrl = LCPath.lcGroupTweakPath.appendingPathComponent(tweakFolder)
-        } else {
-            tweakFolderUrl = LCPath.tweakPath.appendingPathComponent(tweakFolder)
+        var globalTweakPaths = [LCPath.tweakPath]
+        if LCPath.lcGroupTweakPath.standardizedFileURL.path != LCPath.tweakPath.standardizedFileURL.path {
+            globalTweakPaths.append(LCPath.lcGroupTweakPath)
         }
-        try await LCUtils.signTweaks(tweakFolderUrl: tweakFolderUrl, force: force) { p in
-            Task{ await MainActor.run {
-                self.isSigningInProgress = true
-            }}
-        }
-        
-        // sign global tweak
-        try await LCUtils.signTweaks(tweakFolderUrl: LCPath.tweakPath, force: force) { p in
-            Task{ await MainActor.run {
-                self.isSigningInProgress = true
-            }}
+        for globalTweakPath in globalTweakPaths {
+            try await LCUtils.signTweaks(tweakFolderUrl: globalTweakPath, force: force) { p in
+                Task{ await MainActor.run {
+                    self.isSigningInProgress = true
+                }}
+            }
         }
     }
 

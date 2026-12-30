@@ -26,11 +26,22 @@ extension LCUtils {
         
         // check if re-sign is needed
         // if signature is invalid, we need to re-sign. dylib and framework's main binary are supported
-        let fileURLs : [URL]
+        var fileURLs : [URL] = []
         if isFolder.boolValue && tweakFolderUrl.lastPathComponent.hasSuffix(".framework") {
             fileURLs = [tweakFolderUrl]
         } else if isFolder.boolValue {
-            fileURLs = try fm.contentsOfDirectory(at: tweakFolderUrl, includingPropertiesForKeys: nil)
+            if let enumerator = fm.enumerator(at: tweakFolderUrl, includingPropertiesForKeys: [.isDirectoryKey]) {
+                for case let fileURL as URL in enumerator {
+                    let name = fileURL.lastPathComponent
+                    let isDirectory = (try? fileURL.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory ?? false
+                    if isDirectory && (name.hasSuffix(".disabled") || name.hasSuffix(".framework")) {
+                        fileURLs.append(fileURL)
+                        enumerator.skipDescendants()
+                    } else if !isDirectory && name.hasSuffix(".dylib") {
+                        fileURLs.append(fileURL)
+                    }
+                }
+            }
         } else {
             fileURLs = [tweakFolderUrl]
         }
