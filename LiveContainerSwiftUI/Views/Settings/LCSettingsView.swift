@@ -7,6 +7,7 @@
 
 import Foundation
 import SwiftUI
+import UIKit
 import UserNotifications
 
 enum JITEnablerType : Int, CaseIterable, Identifiable {
@@ -56,6 +57,7 @@ struct LCSettingsView: View {
     @AppStorage("LCHideTweaksTab", store: LCUtils.appGroupUserDefault) private var hideTweaks=false
     @AppStorage("LCIconColumns", store: LCUtils.appGroupUserDefault) private var iconColumns = 2
     @AppStorage("darkModeIcon", store: LCUtils.appGroupUserDefault) var darkModeIcon = false
+    @State private var appIconTheme = UIApplication.shared.alternateIconName ?? ""
     
     @AppStorage("LCSideJITServerAddress", store: LCUtils.appGroupUserDefault) var sideJITServerAddress : String = ""
     @AppStorage("LCDeviceUDID", store: LCUtils.appGroupUserDefault) var deviceUDID: String = ""
@@ -211,6 +213,25 @@ struct LCSettingsView: View {
                     if #available(iOS 18.0, *) {
                         Toggle(isOn: $darkModeIcon) {
                             Text("lc.settings.darkModeIcon".loc)
+                        }
+                    }
+                    Picker("App 主题图标", selection: $appIconTheme) {
+                        Text("默认蓝").tag("")
+                        Text("黑色").tag("AppIconBlack")
+                        Text("灰色").tag("AppIconGrey")
+                        Text("紫色").tag("AppIconPurple")
+                        Text("粉色").tag("AppIconPink")
+                        Text("绿色").tag("AppIconGreen")
+                        Text("橙色").tag("AppIconOrange")
+                    }
+                    .onChange(of: appIconTheme) { newValue in
+                        guard UIApplication.shared.supportsAlternateIcons else { return }
+                        let target: String? = newValue.isEmpty ? nil : newValue
+                        guard UIApplication.shared.alternateIconName != target else { return }
+                        UIApplication.shared.setAlternateIconName(target) { error in
+                            if error != nil {
+                                DispatchQueue.main.async { appIconTheme = UIApplication.shared.alternateIconName ?? "" }
+                            }
                         }
                     }
                     
