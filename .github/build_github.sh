@@ -1,8 +1,4 @@
-# copy lc
-wget https://github.com/LiveContainer/dylibify/releases/download/1.0/dylibify
-chmod +x dylibify
-brew install ldid
-
+# personal standalone build: no dylibify/ldid needed
 # move lc to working folder
 mv "$archive_path.xcarchive/Products/Applications" Payload
 
