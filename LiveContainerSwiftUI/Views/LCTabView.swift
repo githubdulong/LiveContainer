@@ -120,11 +120,13 @@ struct LCTabView: View {
         repeat {
             if url.isFileURL {
                 sharedModel.selectedTab = .apps
-                break
+                sharedModel.appRequest = .open(url)
+                return
             }
             if url.scheme?.lowercased() == "sidestore" {
                 sharedModel.selectedTab = .apps
-                break
+                sharedModel.appRequest = .open(url)
+                return
             }
             
             guard let host = url.host?.lowercased() else {
@@ -134,6 +136,8 @@ struct LCTabView: View {
             switch host {
             case "livecontainer-launch", "install", "open-web-page", "open-url":
                 sharedModel.selectedTab = .apps
+                sharedModel.appRequest = .open(url)
+                return
             case "certificate":
                 sharedModel.selectedTab = .settings
             case "source":
