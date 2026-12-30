@@ -45,8 +45,11 @@ final class LCAppSkeletonCell: UICollectionViewCell {
 }
 
 final class LCAppIconCell: UICollectionViewCell {
+    private let card = UIView()
     private let icon = UIImageView()
     private let name = UILabel()
+    private let detail = UILabel()
+    private var columns = 2
     private let badges = UIStackView()
     private let signing = UIView()
     private let ring = CAShapeLayer()
@@ -64,12 +67,20 @@ final class LCAppIconCell: UICollectionViewCell {
         icon.clipsToBounds = true
         icon.layer.cornerCurve = .continuous
         icon.backgroundColor = .secondarySystemBackground
+        card.layer.cornerCurve = .continuous
+        card.layer.cornerRadius = 18
+        card.isHidden = true
+        contentView.addSubview(card)
         contentView.addSubview(icon)
         name.textAlignment = .center
         name.adjustsFontSizeToFitWidth = true
         name.minimumScaleFactor = 0.85
         name.lineBreakMode = .byTruncatingTail
         contentView.addSubview(name)
+        detail.textColor = .secondaryLabel
+        detail.lineBreakMode = .byTruncatingTail
+        detail.isHidden = true
+        contentView.addSubview(detail)
         contentView.addSubview(badges)
 
         signing.backgroundColor = UIColor.black.withAlphaComponent(0.55)
@@ -96,11 +107,40 @@ final class LCAppIconCell: UICollectionViewCell {
     override func layoutSubviews() {
         super.layoutSubviews()
         let width = bounds.width
-        icon.frame = iconFrame(in: bounds)
+        if columns == 1 {
+            card.frame = bounds
+            card.isHidden = false
+            let side: CGFloat = 60
+            icon.frame = CGRect(x: 12, y: (bounds.height - side) / 2, width: side, height: side)
+            icon.layer.cornerRadius = iconCornerRadius(side)
+            name.textAlignment = .left
+            name.font = .systemFont(ofSize: 17, weight: .semibold)
+            name.frame = CGRect(x: 88, y: bounds.height / 2 - 24, width: width - 104, height: 24)
+            detail.isHidden = false
+            detail.font = .systemFont(ofSize: 13)
+            detail.frame = CGRect(x: 88, y: bounds.height / 2 + 2, width: width - 104, height: 20)
+        } else if columns == 2 {
+            card.frame = bounds
+            card.isHidden = false
+            let side: CGFloat = 56
+            icon.frame = CGRect(x: 14, y: 14, width: side, height: side)
+            icon.layer.cornerRadius = iconCornerRadius(side)
+            name.textAlignment = .left
+            name.font = .systemFont(ofSize: 16, weight: .semibold)
+            name.frame = CGRect(x: 14, y: bounds.height - 34, width: width - 28, height: 22)
+            detail.isHidden = false
+            detail.font = .systemFont(ofSize: 12)
+            detail.frame = CGRect(x: 82, y: 30, width: width - 96, height: 20)
+        } else {
+            card.isHidden = true
+            detail.isHidden = true
+            name.textAlignment = .center
+            icon.frame = iconFrame(in: bounds)
+            name.font = .systemFont(ofSize: width < 68 ? 11 : 13, weight: .regular)
+            name.frame = CGRect(x: 1, y: icon.frame.maxY + 5, width: width - 2, height: 18)
+        }
         let side = icon.bounds.width
         icon.layer.cornerRadius = iconCornerRadius(side)
-        name.font = .systemFont(ofSize: width < 68 ? 11 : 13, weight: .regular)
-        name.frame = CGRect(x: 1, y: icon.frame.maxY + 5, width: width - 2, height: 18)
 
         let badgeSize = min(21, max(15, round(side * 0.33)))
         let count = CGFloat(badges.arrangedSubviews.count)
@@ -127,9 +167,12 @@ final class LCAppIconCell: UICollectionViewCell {
                      endAngle: 1.5 * .pi, clockwise: true).cgPath
     }
 
-    func configure(_ model: LCAppModel, darkIcon: Bool) {
+    func configure(_ model: LCAppModel, darkIcon: Bool, columns: Int = 2) {
+        self.columns = max(1, min(6, columns))
         icon.image = model.appInfo.iconIsDarkIcon(darkIcon) ?? UIImage(systemName: "app")
         name.text = model.displayName
+        detail.text = model.version
+        card.backgroundColor = Self.cardColor(for: icon.image)
         accessibilityLabel = model.displayName
         badges.arrangedSubviews.forEach { $0.removeFromSuperview() }
         badges.distribution = .fillEqually
@@ -158,6 +201,19 @@ final class LCAppIconCell: UICollectionViewCell {
                 self?.updateSigning(active, progress)
             }
         setNeedsLayout()
+    }
+
+    private static func cardColor(for image: UIImage?) -> UIColor {
+        guard let cg = image?.cgImage else { return .secondarySystemBackground }
+        var pixel: [UInt8] = [0, 0, 0, 0]
+        guard let ctx = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8,
+                                  bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            return .secondarySystemBackground
+        }
+        ctx.draw(cg, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return UIColor(red: CGFloat(pixel[0]) / 255, green: CGFloat(pixel[1]) / 255,
+                       blue: CGFloat(pixel[2]) / 255, alpha: 0.28)
     }
 
     private func addBadge(_ symbol: String?, color: UIColor) {

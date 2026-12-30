@@ -5,7 +5,11 @@ struct LCAppGridLayout {
     static let captionAndSpacing: CGFloat = 36
     let columns: Int
     let iconSide: CGFloat
-    var rowHeight: CGFloat { iconSide + Self.captionAndSpacing }
+    var rowHeight: CGFloat {
+        if columns == 1 { return 84 }
+        if columns == 2 { return 104 }
+        return iconSide + Self.captionAndSpacing
+    }
 
     init(columns: Int, width: CGFloat, isPad: Bool) {
         let available = max(1, width - 2 * Self.horizontalInset)

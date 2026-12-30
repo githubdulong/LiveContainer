@@ -51,6 +51,12 @@ struct LCTabView: View {
                 }
                 .tag(LCTabIdentifier.settings)
         }
+        .onChange(of: hideSources) { hidden in
+            if hidden && sharedModel.selectedTab == .sources { sharedModel.selectedTab = .apps }
+        }
+        .onChange(of: hideTweaks) { hidden in
+            if hidden && sharedModel.selectedTab == .tweaks { sharedModel.selectedTab = .apps }
+        }
         .downloadAlert(helper: downloadHelper)
         .environmentObject(downloadHelper)
         .alert("lc.common.error".loc, isPresented: $errorShow){

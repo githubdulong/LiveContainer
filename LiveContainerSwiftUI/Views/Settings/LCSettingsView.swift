@@ -224,14 +224,15 @@ struct LCSettingsView: View {
                                 .resizable().frame(width: 29, height: 29).cornerRadius(7)
                         }
                     }
-                    
+                    Picker("App 排列方式", selection: $iconColumns) {
+                        ForEach(1...6, id: \.self) { Text("\($0) 列").tag($0) }
+                    }
+                    Toggle("隐藏源标签页", isOn: $hideSources)
+                    Toggle("隐藏模块标签页", isOn: $hideTweaks)
                 } header: {
                     Text("lc.settings.interface".loc)
                 } footer: {
                     Text("lc.settings.dynamicColors.desc".loc)
-                    Stepper(value: $iconColumns, in: 1...6) { Text("App 排列方式：\(iconColumns) 列") }
-                    Toggle("隐藏源标签页", isOn: $hideSources)
-                    Toggle("隐藏模块标签页", isOn: $hideTweaks)
                 }
                 Section{
                     Toggle(isOn: $frameShortIcon) {

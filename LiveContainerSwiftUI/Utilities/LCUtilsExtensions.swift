@@ -27,7 +27,9 @@ extension LCUtils {
         // check if re-sign is needed
         // if signature is invalid, we need to re-sign. dylib and framework's main binary are supported
         let fileURLs : [URL]
-        if isFolder.boolValue {
+        if isFolder.boolValue && tweakFolderUrl.lastPathComponent.hasSuffix(".framework") {
+            fileURLs = [tweakFolderUrl]
+        } else if isFolder.boolValue {
             fileURLs = try fm.contentsOfDirectory(at: tweakFolderUrl, includingPropertiesForKeys: nil)
         } else {
             fileURLs = [tweakFolderUrl]

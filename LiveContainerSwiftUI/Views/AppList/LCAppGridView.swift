@@ -99,6 +99,7 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
         let section = NSCollectionLayoutSection(group: row)
         let inset = LCAppGridLayout.horizontalInset
         section.contentInsets = .init(top: 4, leading: inset, bottom: 0, trailing: inset)
+        section.interGroupSpacing = layout.columns <= 2 ? 10 : 0
         if index == 1 {
             section.boundarySupplementaryItems = [NSCollectionLayoutBoundarySupplementaryItem(
                 layoutSize: .init(widthDimension: .fractionalWidth(1), heightDimension: .estimated(48)),
@@ -138,7 +139,7 @@ final class LCAppGrid: NSObject, UICollectionViewDataSource, UICollectionViewDel
             return collectionView.dequeueReusableCell(withReuseIdentifier: "skeleton", for: indexPath)
         }
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "icon", for: indexPath) as! LCAppIconCell
-        cell.configure(model, darkIcon: darkIcon)
+        cell.configure(model, darkIcon: darkIcon, columns: columns)
         cell.setEditingLayout(editingLayout)
         return cell
     }
