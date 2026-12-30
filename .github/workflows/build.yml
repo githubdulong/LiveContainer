@@ -83,8 +83,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sha256sum LiveContainer.ipa || shasum -a 256 LiveContainer.ipa
-          gh release view 3.8.16.6 --repo githubdulong/LiveContainer >/dev/null 2>&1 || gh release create 3.8.16.6 --repo githubdulong/LiveContainer --target mutu-38161 --title 3.8.16.6 --notes "Personal LiveContainer 3.8.16.6"
-          gh release upload 3.8.16.6 LiveContainer.ipa --repo githubdulong/LiveContainer --clobber
+          gh release view 3.8.16.7 --repo githubdulong/LiveContainer >/dev/null 2>&1 || gh release create 3.8.16.7 --repo githubdulong/LiveContainer --target mutu-38161 --title 3.8.16.7 --notes "Personal LiveContainer 3.8.16.7"
+          gh release upload 3.8.16.7 LiveContainer.ipa --repo githubdulong/LiveContainer --clobber
 
       - name: Upload LiveContainer+SideStore
         uses: actions/upload-artifact@v7

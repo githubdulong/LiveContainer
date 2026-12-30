@@ -761,9 +761,6 @@ struct LCAppIconPickerView: View {
                                 .overlay(RoundedRectangle(cornerRadius: 14)
                                     .stroke(current == icon.name ? Color.accentColor : Color.clear, lineWidth: 3))
                             Text(icon.title).font(.footnote).foregroundColor(.primary)
-                            if current == icon.name {
-                                Image(systemName: "checkmark.circle.fill").foregroundColor(.accentColor)
-                            }
                         }
                     }
                 }
