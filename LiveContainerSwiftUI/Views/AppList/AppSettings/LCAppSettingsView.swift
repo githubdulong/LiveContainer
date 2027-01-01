@@ -49,6 +49,22 @@ struct LCAppSettingsView: View {
         Form {
             Section {
                 HStack {
+                    Text("lc.jitlessDiag.bundleId".loc)
+                    Spacer()
+                    Text(model.bundleIdentifier)
+                        .foregroundColor(.gray)
+                        .multilineTextAlignment(.trailing)
+                        .textSelection(.enabled)
+                }
+                HStack {
+                    Text("lc.appSettings.version".loc)
+                    Spacer()
+                    Text(model.version)
+                        .foregroundColor(.gray)
+                        .multilineTextAlignment(.trailing)
+                        .textSelection(.enabled)
+                }
+                HStack {
                     Text("lc.appSettings.bundleId".loc)
                     Spacer()
                     Text(appInfo.relativeBundlePath)

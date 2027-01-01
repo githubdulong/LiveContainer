@@ -9560,6 +9560,23 @@
         }
       }
     },
+    "lc.appSettings.version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        }
+      }
+    },
     "lc.appSettings.useLCBundleId" : {
       "extractionState" : "manual",
       "localizations" : {
